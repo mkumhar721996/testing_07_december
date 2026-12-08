@@ -1,0 +1,38 @@
+version: 2
+components:
+  comp_web_app:
+    name: Web App
+    repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
+    kind: web_ui
+    integrations:
+    - to: comp_core_api
+      interaction: sync
+      via: http
+      status: planned
+      evidence: web application for users, admin and business holder
+      label: HTTPS/JSON
+    zone: client
+    rule: The Web App talks only to the API and shows screens according to the signed-in
+      user's role.
+    adr: ADR-0001
+  comp_core_api:
+    name: Core API
+    repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
+    kind: api_service
+    integrations:
+    - to: comp_relational_database
+      interaction: sync
+      status: planned
+      evidence: API owns persistent data
+      label: SQL
+    zone: application
+    rule: All reads and writes go through the Core API, which checks the caller's
+      role on every request.
+    adr: ADR-0002
+  comp_relational_database:
+    name: Relational Database
+    repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
+    kind: infrastructure
+    zone: data
+    rule: Only the Core API reads or writes the Relational Database.
+    adr: ADR-0003
