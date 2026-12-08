@@ -1,0 +1,95 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-07-DEC-CHORE-002
+  run_id: run_e3d5422bb252
+  ref: run:run_e3d5422bb252
+nodes:
+- id: component:core-api
+  name: Core API
+  kind: api_service
+  layer: apis
+  zone: application
+  repo: conn-github-f5a41d59d01a42a984951f8b840b953d
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: Single backend API serving all three roles; enforces role-based access and owns task
+    and schedule management logic (tasks, calendars, reminders) and data access. Authenticates users itself
+    with email and password, with credentials stored hashed in the Relational Database.
+  serves: []
+  rule: All reads and writes go through the Core API, which checks the caller's role on every request.
+  adrs:
+  - ADR-0002
+  status: existing
+  external: false
+- id: component:relational-database
+  name: Relational Database
+  kind: infrastructure
+  layer: services
+  zone: data
+  repo: conn-github-f5a41d59d01a42a984951f8b840b953d
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: Stores accounts, roles and task and schedule data; runs on PostgreSQL.
+  serves: []
+  rule: Only the Core API reads or writes the Relational Database.
+  adrs:
+  - ADR-0003
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: clients
+  zone: client
+  repo: conn-github-f5a41d59d01a42a984951f8b840b953d
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: 'Browser UI for three roles: users, admins and business holders. Each role sees its
+    own screens, selected by the signed-in user''s role.'
+  serves: []
+  rule: The Web App talks only to the API and shows screens according to the signed-in user's role.
+  adrs:
+  - ADR-0001
+  status: existing
+  external: false
+edges:
+- id: component:core-api>component:relational-database
+  from: component:core-api
+  to: component:relational-database
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0003
+- id: component:web-app>component:core-api
+  from: component:web-app
+  to: component:core-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0002
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-07-DEC-CHORE-002
+  run_id: run_e3d5422bb252
+  ref: run:run_e3d5422bb252
