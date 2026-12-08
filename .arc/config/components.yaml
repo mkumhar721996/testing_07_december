@@ -4,6 +4,7 @@ components:
     name: Web App
     repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
     kind: web_ui
+    directory: apps/web
     integrations:
     - to: comp_core_api
       interaction: sync
@@ -15,13 +16,24 @@ components:
     rule: The Web App talks only to the API and shows screens according to the signed-in
       user's role.
     adr: ADR-0001
+    stack:
+      choices:
+        styling: tailwind css
+        language: typescript
+        framework: react + vite
+        package_manager: npm
+        testing_tool_e2e: playwright
+        testing_tool_unit: vitest
+      notes: database not applicable — talks only to the Core API
   comp_core_api:
     name: Core API
     repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
     kind: api_service
+    directory: services/api
     integrations:
     - to: comp_relational_database
       interaction: sync
+      via: postgresql
       status: planned
       evidence: API owns persistent data
       label: SQL
@@ -29,6 +41,17 @@ components:
     rule: All reads and writes go through the Core API, which checks the caller's
       role on every request.
     adr: ADR-0002
+    stack:
+      choices:
+        database: postgresql
+        language: python
+        framework: fastapi
+        package_manager: uv
+        testing_tool_e2e: pytest + httpx
+        testing_tool_unit: pytest
+      notes: styling not applicable — API only. Sign-in is email and password handled
+        by the Core API, per the architecture; setup listed Okta, which is not used
+        here.
   comp_relational_database:
     name: Relational Database
     repo_ref: conn-github-f5a41d59d01a42a984951f8b840b953d
@@ -36,3 +59,7 @@ components:
     zone: data
     rule: Only the Core API reads or writes the Relational Database.
     adr: ADR-0003
+    stack:
+      choices:
+        managed_service: PostgreSQL (self-hosted in a container)
+      notes: Architecture and setup both name PostgreSQL.
